@@ -1,0 +1,60 @@
+<div class="checkout-card">
+  <h2 class="checkout-title">Оформлення замовлення</h2>
+
+  <%= form_with model: @order, url: orders_path, data: { turbo: false, controller: "nova-poshta" } do |f| %>
+    <%# ВИВІД ПОМИЛОК ЗБЕРЕЖЕННЯ %>
+    <% if @order.errors.any? %>
+      <div class="alert alert-danger">
+        <strong>Замовлення не збереглось через такі помилки:</strong>
+        <ul class="mb-0">
+          <% @order.errors.full_messages.each do |msg| %>
+            <li><%= msg %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <div class="form-group">
+      <%= f.label :full_name, "ПІБ отримувача" %>
+      <%= f.text_field :full_name, placeholder: "Іванов Іван Іванович" %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :phone, "Номер телефону" %>
+      <%= f.text_field :phone, placeholder: "+380..." %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :city, "Місто" %>
+      <%= f.select :city_ref,
+                   @cities.map { |c| ["#{c['SettlementTypeDescription']} #{c['Description']} (#{c['AreaDescription']} обл.)", c['Ref']] },
+                   { prompt: "Оберіть місто" },
+                   { data: { nova_poshta_target: "city", action: "change->nova-poshta#loadWarehouses" } } %>
+    </div>
+
+    <div class="form-group">
+      <%= f.label :warehouse, "Відділення" %>
+      <%= f.select :warehouse_ref, [], { prompt: "Оберіть місто" }, { data: { nova_poshta_target: "warehouse" } } %>
+    </div>
+
+    <div class="form-group">
+      <%= f.submit "Підтвердити замовлення", class: "btn-checkout" %>
+    </div>
+  <% end %>
+</div>
+
+<%# Ініціалізація Tom Select %>
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+<script>
+    document.addEventListener("turbo:load", function() {
+        // Шукаємо всі селекти з класом searchable-select
+        document.querySelectorAll('.searchable-select').forEach((el) => {
+            new TomSelect(el, {
+                create: false,
+                sortField: { field: "text", direction: "asc" }
+            });
+        });
+    });
+</script>

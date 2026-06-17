@@ -1,0 +1,69 @@
+<div class="home-page">
+  <%# Секція з великим логотипом (Hero) %>
+  <section class="home-hero">
+    <div class="hero-bg" style="background-image: url('<%= asset_path('biglogo.png') %>')"></div>
+    <div class="hero-inner container">
+    </div>
+  </section>
+
+  <main id="catalog" class="container mt-5">
+    
+    <%# --- ПОЧАТОК TURBO FRAME (Зона, що оновлюється) --- %>
+    <%# autoscroll: true змушує сторінку прокрутитися до цього місця після кліку %>
+    <%= turbo_frame_tag "products_frame", autoscroll: true do %>
+
+      <%# Динамічний заголовок: Назва категорії або SS26 %>
+      <div class="text-center mb-5">
+        <h2 class="section-title" style="font-size: 2.5rem; font-weight: 500; text-transform: uppercase;">
+          <%= @current_category ? @current_category.name : "SS26" %>
+        </h2>
+      </div>
+      <%# Сітка товарів %>
+      <div class="featured-grid">
+        <% if @products.any? %>
+          <% @products.each_with_index do |product, idx| %>
+            
+            <%# Stimulus контролер для hover-ефекту %>
+            <article class="product-card" style="--i: <%= idx %>"
+              data-controller="card-hover"
+              data-card-hover-secondary-image-url-value="<%= product.image_2.url if product.image_2.present? %>"
+              data-action="mouseover->card-hover#hoverIn mouseout->card-hover#hoverOut"
+            >
+              <%# Посилання на товар %>
+              <%= link_to product_path(product), class: 'product-link', data: { turbo_frame: "_top" } do %>
+                
+                <% if product.image.present? %>
+                  <div class="product-image" 
+                       data-card-hover-target="mainImage"
+                       style="background-image: url('<%= product.image.url %>')">
+                  </div>
+                <% else %>
+                  <div class="product-image bg-light" data-card-hover-target="mainImage"></div>
+                <% end %>
+                
+                <div class="product-meta">
+                  <h3 class="product-name"><%= product.name %></h3>
+                  <div class="product-price"><%= number_to_currency(product.price, unit: '€') %></div>
+                </div>
+              <% end %>
+
+              <% if product.stock.zero? %>
+                <div class="sold-out-badge">SOLD OUT</div>
+              <% end %>
+            </article>
+
+          <% end %>
+        <% else %>
+          
+          <div class="col-12 text-center py-5">
+            <p class="text-muted fs-4">В цій категорії поки немає товарів.</p>
+          </div>
+          
+        <% end %>
+      </div>
+
+    <% end %>
+    <%# --- КІНЕЦЬ TURBO FRAME --- %>
+
+  </main>
+</div>
